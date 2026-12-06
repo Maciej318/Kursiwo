@@ -12,6 +12,11 @@
   --font-mono: var(--font-geist-mono);
 }
 
+/* Czcionka do kanji – ładowana linkiem w app/layout.tsx. */
+:root {
+  --font-noto-serif-jp: "Noto Serif JP";
+}
+
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;
