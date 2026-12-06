@@ -135,7 +135,8 @@ export default function AuthForm({ mode, initialRole = ROLES.student, next }: Au
         setNotice({ type: 'error', text: 'To konto zostało zablokowane. Skontaktuj się z administracją.' });
         return;
       }
-      if (profile && profile.rola !== role) {
+      // administrator loguje się niezależnie od wybranej zakładki (uczeń / nauczyciel)
+      if (profile && profile.rola !== ROLES.admin && profile.rola !== role) {
         await supabase.auth.signOut();
         const actual: Role = profile.rola === ROLES.teacher ? ROLES.teacher : ROLES.student;
         setRole(actual);
@@ -146,7 +147,7 @@ export default function AuthForm({ mode, initialRole = ROLES.student, next }: Au
         return;
       }
 
-      router.push(target);
+      router.push(profile?.rola === ROLES.admin && !next ? '/panel-admina' : target);
       router.refresh();
     } catch {
       setNotice({ type: 'error', text: 'Wystąpił błąd połączenia. Spróbuj ponownie.' });

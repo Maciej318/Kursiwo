@@ -25,7 +25,8 @@ export interface LessonContent {
   url: string | null;
 }
 
-export type TeacherCourse = Course & { enrolled: number };
+/** `blocked` – kurs zablokowany przez administratora (nie da się go opublikować). */
+export type TeacherCourse = Course & { enrolled: number; blocked: boolean };
 
 /** Opublikowane kursy (najnowsze najpierw). RLS i tak ukrywa kursy z `ukryty = true`. */
 export async function getPublishedCourses(limit?: number): Promise<Course[]> {
@@ -182,9 +183,19 @@ export async function getTeacherCourses(teacherId: string): Promise<TeacherCours
     console.error('getTeacherCourses:', error.message);
     return [];
   }
+
+  // Osobne zapytanie: kolumna `zablokowany` pojawia się dopiero po uruchomieniu supabase/panel_admina.sql.
+  const { data: blockedRows } = await supabase
+    .from('kursy')
+    .select('id')
+    .eq('nauczyciel_id', teacherId)
+    .eq('zablokowany', true);
+  const blocked = new Set(((blockedRows ?? []) as { id: number }[]).map((r) => r.id));
+
   return ((data ?? []) as unknown as CourseRow[]).map((row) => ({
     ...mapCourse(row),
     enrolled: row.zapisy?.[0]?.count ?? 0,
+    blocked: blocked.has(row.id),
   }));
 }
 

@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, BookOpen, Bookmark, Users, HelpCircle, Presentation } from 'lucide-react';
+import { Home, BookOpen, Bookmark, Users, HelpCircle, Presentation, ShieldCheck } from 'lucide-react';
 
 const menuItems = [
   { name: 'Strona główna', href: '/', icon: Home },
@@ -35,12 +35,14 @@ const PaintClose = () => (
   </svg>
 );
 
-export default function LeftHeader({ isTeacher = false }: { isTeacher?: boolean }) {
+export default function LeftHeader({ isTeacher = false, isAdmin = false }: { isTeacher?: boolean; isAdmin?: boolean }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
-  const items = isTeacher
-    ? [...menuItems.slice(0, 3), { name: 'Panel nauczyciela', href: '/panel-nauczyciela', icon: Presentation }, ...menuItems.slice(3)]
-    : menuItems;
+  const extra = [
+    ...(isTeacher ? [{ name: 'Panel nauczyciela', href: '/panel-nauczyciela', icon: Presentation }] : []),
+    ...(isAdmin ? [{ name: 'Panel admina', href: '/panel-admina', icon: ShieldCheck }] : []),
+  ];
+  const items = [...menuItems.slice(0, 3), ...extra, ...menuItems.slice(3)];
 
   return (
     <>

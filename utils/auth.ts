@@ -30,7 +30,8 @@ export const getCurrentProfile = cache(async (): Promise<CurrentProfile | null> 
   if (data?.zablokowany) return null;
 
   const meta = (user.user_metadata ?? {}) as { imie_nazwisko?: string };
-  const role: Role = data?.rola === ROLES.teacher ? ROLES.teacher : ROLES.student;
+  const role: Role =
+    data?.rola === ROLES.admin ? ROLES.admin : data?.rola === ROLES.teacher ? ROLES.teacher : ROLES.student;
 
   return {
     id: user.id,

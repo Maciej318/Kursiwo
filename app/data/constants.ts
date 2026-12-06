@@ -1,10 +1,18 @@
 /** Wartości kolumn tekstowych z bazy – w jednym miejscu, żeby łatwo je zmienić. */
-export const ROLES = { student: 'uczen', teacher: 'nauczyciel' } as const;
+export const ROLES = { student: 'uczen', teacher: 'nauczyciel', admin: 'admin' } as const;
 export type Role = (typeof ROLES)[keyof typeof ROLES];
 
 export const ROLE_LABELS: Record<Role, string> = {
   uczen: 'ucznia',
   nauczyciel: 'nauczyciela',
+  admin: 'administratora',
+};
+
+/** Nazwy ról wyświetlane w interfejsie. */
+export const ROLE_NAMES: Record<Role, string> = {
+  uczen: 'Uczeń',
+  nauczyciel: 'Nauczyciel',
+  admin: 'Administrator',
 };
 
 /** Wartość kolumny `zapisy.status` dla aktywnego zapisu. */

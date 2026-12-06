@@ -5,7 +5,7 @@ const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
 /** Ścieżki wymagające zalogowania. */
-const PROTECTED_PATHS = ["/moje-kursy", "/panel-nauczyciela", "/certyfikat"];
+const PROTECTED_PATHS = ["/moje-kursy", "/panel-nauczyciela", "/panel-admina", "/certyfikat"];
 
 /**
  * Odświeża sesję Supabase (ciasteczka) przy każdym żądaniu

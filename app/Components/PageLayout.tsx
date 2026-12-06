@@ -14,7 +14,7 @@ export default async function PageLayout({ children }: { children: ReactNode }) 
 
   return (
     <div className="flex flex-col md:flex-row min-h-screen bg-[#f6f4ee] font-sans antialiased text-stone-800">
-      <LeftHeader isTeacher={profile?.role === ROLES.teacher} />
+      <LeftHeader isTeacher={profile?.role === ROLES.teacher} isAdmin={profile?.role === ROLES.admin} />
 
       <div className="flex-1 flex flex-col min-w-0">
         <SearchSection profile={profile} />

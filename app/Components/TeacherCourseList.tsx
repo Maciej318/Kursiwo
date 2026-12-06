@@ -35,10 +35,14 @@ export default function TeacherCourseList({ courses }: { courses: TeacherCourse[
               </Link>
               <span
                 className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                  course.hidden ? 'bg-stone-800 text-white' : 'bg-green-100 text-green-800'
+                  course.blocked
+                    ? 'bg-red-100 text-red-800'
+                    : course.hidden
+                      ? 'bg-stone-800 text-white'
+                      : 'bg-green-100 text-green-800'
                 }`}
               >
-                {course.hidden ? 'Ukryty' : 'Opublikowany'}
+                {course.blocked ? 'Zablokowany przez administratora' : course.hidden ? 'Ukryty' : 'Opublikowany'}
               </span>
             </div>
             <p className="mt-1 text-xs font-semibold text-stone-600">
@@ -62,7 +66,12 @@ export default function TeacherCourseList({ courses }: { courses: TeacherCourse[
               Statystyki
             </Link>
             <form action={setCourseHidden.bind(null, course.id, !course.hidden)}>
-              <button type="submit" className={smallBtn}>
+              <button
+                type="submit"
+                disabled={course.blocked}
+                title={course.blocked ? 'Kurs zablokował administrator – nie można go opublikować' : undefined}
+                className={`${smallBtn} disabled:cursor-not-allowed disabled:opacity-50`}
+              >
                 {course.hidden ? (
                   <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                 ) : (

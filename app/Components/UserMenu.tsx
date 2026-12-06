@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Bookmark, ChevronDown, LogOut, Presentation } from 'lucide-react';
+import { Bookmark, ChevronDown, LogOut, Presentation, ShieldCheck } from 'lucide-react';
 import { signOut } from '../auth/actions';
-import { ROLES, type Role } from '../data/constants';
+import { ROLES, ROLE_NAMES, type Role } from '../data/constants';
 
 function initials(name: string) {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -57,10 +57,16 @@ export default function UserMenu({ name, role }: { name: string; role: Role }) {
           <div className="border-b border-stone-200 px-4 py-3">
             <p className="truncate text-sm font-bold text-stone-900">{name}</p>
             <p className="text-xs font-semibold text-stone-500">
-              {role === ROLES.teacher ? 'Nauczyciel' : 'Uczeń'}
+              {ROLE_NAMES[role]}
             </p>
           </div>
 
+          {role === ROLES.admin && (
+            <Link href="/panel-admina" role="menuitem" onClick={() => setOpen(false)} className={itemClass}>
+              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+              Panel admina
+            </Link>
+          )}
           {role === ROLES.teacher && (
             <Link href="/panel-nauczyciela" role="menuitem" onClick={() => setOpen(false)} className={itemClass}>
               <Presentation className="h-4 w-4" aria-hidden="true" />
