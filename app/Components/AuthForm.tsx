@@ -91,7 +91,9 @@ export default function AuthForm({ mode, initialRole = ROLES.student, next }: Au
             type: 'error',
             text: /already|registered/i.test(error.message)
               ? 'Konto z tym adresem e-mail już istnieje. Spróbuj się zalogować.'
-              : 'Nie udało się założyć konta. Spróbuj ponownie za chwilę.',
+              : error.status === 429
+                ? 'Za dużo prób rejestracji w krótkim czasie (limit wysyłki maili). Spróbuj ponownie za kilkadziesiąt minut.'
+                : 'Nie udało się założyć konta. Spróbuj ponownie za chwilę.',
           });
           return;
         }
@@ -119,7 +121,9 @@ export default function AuthForm({ mode, initialRole = ROLES.student, next }: Au
           type: 'error',
           text: /not confirmed/i.test(error?.message ?? '')
             ? 'Potwierdź adres e-mail – link znajdziesz w wiadomości, którą wysłaliśmy po rejestracji.'
-            : 'Nieprawidłowy adres e-mail lub hasło.',
+            : error?.status === 429
+              ? 'Za dużo prób logowania w krótkim czasie. Odczekaj chwilę i spróbuj ponownie.'
+              : 'Nieprawidłowy adres e-mail lub hasło.',
         });
         return;
       }
