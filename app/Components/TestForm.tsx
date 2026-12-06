@@ -1,8 +1,7 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useRef, useState, useTransition } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { Award, CircleCheck, Info, RotateCcw, CircleX } from 'lucide-react';
 import { submitModuleTest, type SubmitTestResult } from '../kursy/[id]/actions';
 import type { TestData } from '../data/queries';
@@ -18,24 +17,27 @@ interface TestFormProps {
 
 /** Test modułu: pytania jednokrotnego wyboru, ocena po stronie bazy danych. */
 export default function TestForm({ courseId, test, preview = false, certificateNumber }: TestFormProps) {
-  const router = useRouter();
+  const topRef = useRef<HTMLDivElement>(null);
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [result, setResult] = useState<SubmitTestResult | null>(null);
   const [pending, startTransition] = useTransition();
 
-  const answeredAll = test.pytania.every((q) => answers[q.id] !== undefined);
+  const answeredCount = test.pytania.filter((q) => answers[q.id] !== undefined).length;
+  const answeredAll = answeredCount === test.pytania.length;
 
   function submit() {
     startTransition(async () => {
+      // Bez router.refresh(): akcja serwerowa sama odświeża potrzebne strony (revalidatePath),
+      // więc wynik pokazujemy od razu po odpowiedzi z bazy.
       const res = await submitModuleTest(courseId, test.id, answers);
       setResult(res);
-      router.refresh();
+      topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   }
 
   if (result?.ok) {
     return (
-      <div className="rounded-2xl border border-stone-200/60 bg-[#f9f8f3] p-6 sm:p-8 text-center shadow-sm" role="status">
+      <div ref={topRef} className="scroll-mt-6 rounded-2xl border border-stone-200/60 bg-[#f9f8f3] p-6 sm:p-8 text-center shadow-sm" role="status">
         {result.passed ? (
           <CircleCheck className="mx-auto h-12 w-12 text-green-600" aria-hidden="true" />
         ) : (
@@ -88,7 +90,7 @@ export default function TestForm({ courseId, test, preview = false, certificateN
   }
 
   return (
-    <div className="space-y-6">
+    <div ref={topRef} className="scroll-mt-6 space-y-6">
       <p className="text-center text-sm sm:text-base text-stone-700">
         Aby zaliczyć moduł, zdobądź co najmniej <strong>{test.prog}%</strong> poprawnych odpowiedzi. Test możesz powtarzać
         dowolną liczbę razy.
@@ -109,21 +111,36 @@ export default function TestForm({ courseId, test, preview = false, certificateN
                 {qi + 1}. {q.tresc}
               </legend>
               <div className="mt-2 space-y-2">
-                {q.odpowiedzi.map((a) => (
-                  <label key={a.id} className="block cursor-pointer">
-                    <input
-                      type="radio"
-                      name={`pytanie-${q.id}`}
-                      value={a.id}
-                      checked={answers[q.id] === a.id}
-                      onChange={() => setAnswers((prev) => ({ ...prev, [q.id]: a.id }))}
-                      className="peer sr-only"
-                    />
-                    <span className="block rounded-xl border-2 border-stone-300 bg-white px-4 py-3 text-sm text-stone-800 transition-all hover:border-stone-400 peer-checked:border-red-600 peer-checked:bg-red-50 peer-focus-visible:ring-2 peer-focus-visible:ring-red-500/50">
-                      {a.tresc}
-                    </span>
-                  </label>
-                ))}
+                {q.odpowiedzi.map((a) => {
+                  const checked = answers[q.id] === a.id;
+                  return (
+                    <label key={a.id} className="relative block cursor-pointer select-none touch-manipulation">
+                      <input
+                        type="radio"
+                        name={`pytanie-${q.id}`}
+                        value={a.id}
+                        checked={checked}
+                        onChange={() => setAnswers((prev) => ({ ...prev, [q.id]: a.id }))}
+                        className="peer sr-only"
+                      />
+                      <span
+                        className={`flex items-center gap-3 rounded-xl border-2 px-4 py-3 text-sm text-stone-800 transition-colors duration-75 peer-focus-visible:ring-2 peer-focus-visible:ring-red-500/50 active:scale-[0.99] ${
+                          checked ? 'border-red-600 bg-red-50' : 'border-stone-300 bg-white hover:border-stone-400'
+                        }`}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${
+                            checked ? 'border-red-600' : 'border-stone-400'
+                          }`}
+                        >
+                          {checked && <span className="h-2.5 w-2.5 rounded-full bg-red-600" />}
+                        </span>
+                        {a.tresc}
+                      </span>
+                    </label>
+                  );
+                })}
               </div>
             </fieldset>
           </li>
@@ -148,7 +165,11 @@ export default function TestForm({ courseId, test, preview = false, certificateN
         >
           {pending ? 'Sprawdzanie…' : 'Sprawdź odpowiedzi'}
         </button>
-        {!preview && !answeredAll && <span className="text-sm text-stone-600">Odpowiedz na wszystkie pytania.</span>}
+        {!preview && (
+          <span className={`text-sm font-semibold ${answeredAll ? 'text-green-700' : 'text-stone-600'}`}>
+            Odpowiedziano: {answeredCount} z {test.pytania.length}
+          </span>
+        )}
         {certificateNumber && (
           <Link href={`/certyfikat/${certificateNumber}`} className="text-sm font-bold text-stone-800 hover:text-red-600">
             Zobacz swój certyfikat
