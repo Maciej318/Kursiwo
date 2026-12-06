@@ -38,22 +38,26 @@ export default async function CoursePage({
   const courseId = Number(id);
   if (!Number.isInteger(courseId)) notFound();
 
-  const course = await getCourseDetail(courseId);
+  const [course, profile] = await Promise.all([getCourseDetail(courseId), getCurrentProfile()]);
   if (!course) notFound();
 
-  const profile = await getCurrentProfile();
   const isOwner = profile?.id === course.teacherId;
-  const enrollmentStatus = profile ? await getEnrollmentStatus(profile.id, courseId) : null;
+  const lessonIdsForQuery = course.modules.flatMap((m) => m.lessons.map((l) => l.id));
+  // status zapisu, postęp, testy i certyfikat – wszystko naraz
+  const [enrollmentStatus, completedEarly, moduleTestsEarly, certificateEarly] = await Promise.all([
+    profile ? getEnrollmentStatus(profile.id, courseId) : Promise.resolve(null),
+    profile ? getCompletedLessonIds(profile.id, lessonIdsForQuery) : Promise.resolve(new Set<number>()),
+    getModuleTests(course.modules.map((m) => m.id), profile?.id ?? null),
+    profile ? getCertificateNumberForCourse(profile.id, courseId) : Promise.resolve(null),
+  ]);
   const enrolled = enrollmentStatus !== null;
   const courseCompleted = enrollmentStatus === ENROLLMENT_COMPLETED;
   const canLearn = isOwner || enrolled;
 
   const lessonIds = course.modules.flatMap((m) => m.lessons.map((l) => l.id));
-  const [completed, moduleTests, certificateNumber] = await Promise.all([
-    profile ? getCompletedLessonIds(profile.id, lessonIds) : Promise.resolve(new Set<number>()),
-    getModuleTests(course.modules.map((m) => m.id), profile?.id ?? null),
-    profile && enrolled ? getCertificateNumberForCourse(profile.id, courseId) : Promise.resolve(null),
-  ]);
+  const completed = completedEarly;
+  const moduleTests = moduleTestsEarly;
+  const certificateNumber = enrolled ? certificateEarly : null;
   const nextLessonId = lessonIds.find((l) => !completed.has(l)) ?? lessonIds[0];
   const allLessonsDone = lessonIds.length > 0 && lessonIds.every((l) => completed.has(l));
   const isRemote = course.imageSrc?.startsWith('http') ?? false;

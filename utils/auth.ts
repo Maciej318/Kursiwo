@@ -16,10 +16,15 @@ export interface CurrentProfile {
  */
 export const getCurrentProfile = cache(async (): Promise<CurrentProfile | null> => {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return null;
+  // Weryfikacja tokenu lokalnie (bez dodatkowego zapytania do Supabase Auth).
+  const { data: auth } = await supabase.auth.getClaims();
+  const claims = auth?.claims;
+  if (!claims?.sub) return null;
+  const user = {
+    id: claims.sub,
+    email: typeof claims.email === 'string' ? claims.email : undefined,
+    user_metadata: claims.user_metadata,
+  };
 
   const { data } = await supabase
     .from('profile')

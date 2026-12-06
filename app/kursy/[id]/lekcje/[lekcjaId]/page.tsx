@@ -220,10 +220,13 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
   const lessonId = Number(lekcjaId);
   if (!Number.isInteger(courseId) || !Number.isInteger(lessonId)) notFound();
 
-  const profile = await getCurrentProfile();
+  // Zapytania niezależne od siebie idą równolegle – każde to osobna podróż do bazy.
+  const [profile, course, contents] = await Promise.all([
+    getCurrentProfile(),
+    getCourseDetail(courseId),
+    getLessonContents(lessonId),
+  ]);
   if (!profile) redirect(`/logowanie?next=/kursy/${courseId}/lekcje/${lessonId}`);
-
-  const course = await getCourseDetail(courseId);
   if (!course) notFound();
 
   const flat = course.modules.flatMap((m, mi) =>
@@ -233,18 +236,17 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
   if (index === -1) notFound();
 
   const isOwner = profile.id === course.teacherId;
-  const enrollmentStatus = await getEnrollmentStatus(profile.id, courseId);
+  const [enrollmentStatus, completedSet, moduleTests] = await Promise.all([
+    getEnrollmentStatus(profile.id, courseId),
+    getCompletedLessonIds(profile.id, flat.map((l) => l.id)),
+    getModuleTests(course.modules.map((m) => m.id), profile.id),
+  ]);
   if (!isOwner && enrollmentStatus === null) redirect(`/kursy/${courseId}`);
 
   const lesson = flat[index];
   const prev = flat[index - 1];
   const next = flat[index + 1];
   const currentModule = course.modules.find((m) => m.lessons.some((l) => l.id === lessonId));
-  const [contents, completedSet, moduleTests] = await Promise.all([
-    getLessonContents(lessonId),
-    getCompletedLessonIds(profile.id, flat.map((l) => l.id)),
-    getModuleTests(course.modules.map((m) => m.id), profile.id),
-  ]);
   const completed = completedSet.has(lessonId);
   const moduleTest = currentModule ? moduleTests.get(currentModule.id) : undefined;
   const moduleFinished = !!currentModule && currentModule.lessons.every((l) => completedSet.has(l.id));

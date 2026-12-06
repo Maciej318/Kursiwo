@@ -27,9 +27,10 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // getClaims weryfikuje podpis tokenu lokalnie (klucze ES256 projektu), bez zapytania do Supabase Auth
+  // przy każdym żądaniu – w razie potrzeby sam odświeża wygasłą sesję.
+  const { data } = await supabase.auth.getClaims();
+  const user = data?.claims?.sub ? data.claims : null;
 
   const path = request.nextUrl.pathname;
   const needsAuth = PROTECTED_PATHS.some((p) => path === p || path.startsWith(`${p}/`));

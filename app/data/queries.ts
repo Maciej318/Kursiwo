@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { createClient } from '@/utils/supabase/server';
 import {
   COURSE_DETAIL_SELECT,
@@ -117,7 +118,8 @@ export async function getMyCourses(userId: string): Promise<EnrolledCourse[]> {
   return result;
 }
 
-export async function getCourseDetail(id: number): Promise<CourseDetail | null> {
+/** `cache`: w jednym żądaniu (np. tytuł strony + treść) kurs pobierany jest tylko raz. */
+export const getCourseDetail = cache(async (id: number): Promise<CourseDetail | null> => {
   const supabase = await createClient();
   const { data, error } = await supabase.from('kursy').select(COURSE_DETAIL_SELECT).eq('id', id).maybeSingle();
   if (error) {
@@ -125,7 +127,7 @@ export async function getCourseDetail(id: number): Promise<CourseDetail | null> 
     return null;
   }
   return data ? mapCourseDetail(data as unknown as CourseRow) : null;
-}
+});
 
 /** Status zapisu użytkownika na kurs ('aktywny' / 'ukonczony') albo null, gdy nie jest zapisany. */
 export async function getEnrollmentStatus(userId: string, courseId: number): Promise<string | null> {
