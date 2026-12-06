@@ -23,7 +23,7 @@ const DiscordIcon = () => (
 
 export default function Footer() {
   return (
-    <footer className="mx-8 mt-8 mb-6 pt-4 border-t border-stone-300/60 flex flex-col md:flex-row items-center justify-between text-sm text-stone-700 gap-4">
+    <footer className="mx-4 sm:mx-8 mt-8 mb-6 pt-4 border-t border-stone-300/60 flex flex-col md:flex-row items-center justify-between text-sm text-stone-700 gap-4">
       
       <div className="flex items-center space-x-3">
         <Image

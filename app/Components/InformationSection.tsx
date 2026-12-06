@@ -1,11 +1,11 @@
 import React from 'react';
 import Image from 'next/image';
 import { BookOpen, Activity, Users } from 'lucide-react';
-import BrushStroke from './BrushStroke';
+import BrushLabel from './BrushLabel';
 
 export default function InformationSection() {
   return (
-    <section className="relative mx-8 my-6 flex items-center min-h-[150px] px-8 lg:px-12 py-8">
+    <section className="relative mx-4 sm:mx-8 my-6 flex items-center min-h-[150px] px-6 sm:px-8 lg:px-12 py-8">
       
       <svg className="absolute w-0 h-0" aria-hidden="true">
         <filter id="rough-edge" x="-5%" y="-20%" width="110%" height="140%">
@@ -40,11 +40,11 @@ export default function InformationSection() {
       </div>
 
       
-      <div className="relative z-10 w-full flex items-center justify-center">
+      <div className="relative z-10 w-full flex items-center justify-center gap-8">
         
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-0 w-full max-w-3xl xl:max-w-4xl mx-auto">
+        <div className="grid flex-1 grid-cols-1 md:grid-cols-3 gap-6 md:gap-0 w-full max-w-4xl">
           
-          <div className="flex items-center justify-center space-x-4 md:px-6">
+          <div className="flex items-center justify-start md:justify-center space-x-4 md:px-6">
             <BookOpen className="w-8 h-8 text-white shrink-0 stroke-[1.5]" />
             <div>
               <h4 className="font-bold text-sm text-white leading-tight">100% za darmo</h4>
@@ -55,7 +55,7 @@ export default function InformationSection() {
           </div>
 
           
-          <div className="flex items-center justify-center space-x-4 md:px-6 md:border-x md:border-white/25">
+          <div className="flex items-center justify-start md:justify-center space-x-4 md:px-6 border-y border-white/15 py-5 md:py-0 md:border-y-0 md:border-x md:border-white/25">
             <Activity className="w-8 h-8 text-white shrink-0 stroke-[1.5]" />
             <div>
               <h4 className="font-bold text-sm text-white leading-tight">Ucz się w swoim tempie</h4>
@@ -66,7 +66,7 @@ export default function InformationSection() {
           </div>
 
           
-          <div className="flex items-center justify-center space-x-4 md:px-6">
+          <div className="flex items-center justify-start md:justify-center space-x-4 md:px-6">
             <Users className="w-8 h-8 text-white shrink-0 stroke-[1.5]" />
             <div>
               <h4 className="font-bold text-sm text-white leading-tight">Dla każdego</h4>
@@ -78,9 +78,13 @@ export default function InformationSection() {
         </div>
 
         
-        <div className="hidden lg:flex absolute right-2 top-1/2 -translate-y-1/2 flex-col items-center justify-center">
-          <BrushStroke text="歩ず" size="lg" className="!w-56 !h-20" />
-          <span className="text-[10px] tracking-[0.25em] text-stone-200 uppercase -mt-1 font-bold">
+        <div className="hidden xl:flex shrink-0 flex-col items-center justify-center">
+          <BrushLabel
+            text="一歩ずつ"
+            size="lg"
+            className="[font-family:var(--font-noto-serif-jp),serif]"
+          />
+          <span className="mt-2 text-[10px] tracking-[0.25em] text-stone-200 uppercase font-bold">
             KROK PO KROKU
           </span>
         </div>

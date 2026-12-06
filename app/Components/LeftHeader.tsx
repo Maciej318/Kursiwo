@@ -2,14 +2,16 @@
 
 import React, { useState } from 'react';
 import Image from 'next/image';
-import { Home, BookOpen, Bookmark, Users, HelpCircle } from 'lucide-react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { Home, BookOpen, Bookmark, Users, HelpCircle, Presentation } from 'lucide-react';
 
 const menuItems = [
-  { name: 'Strona główna', icon: Home, active: true },
-  { name: 'Kursy', icon: BookOpen, active: false },
-  { name: 'Moje kursy', icon: Bookmark, active: false },
-  { name: 'O nas', icon: Users, active: false },
-  { name: 'FAQ', icon: HelpCircle, active: false },
+  { name: 'Strona główna', href: '/', icon: Home },
+  { name: 'Kursy', href: '/kursy', icon: BookOpen },
+  { name: 'Moje kursy', href: '/moje-kursy', icon: Bookmark },
+  { name: 'O nas', href: '/o-nas', icon: Users },
+  { name: 'FAQ', href: '/faq', icon: HelpCircle },
 ];
 
 
@@ -33,8 +35,12 @@ const PaintClose = () => (
   </svg>
 );
 
-export default function LeftHeader() {
+export default function LeftHeader({ isTeacher = false }: { isTeacher?: boolean }) {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  const items = isTeacher
+    ? [...menuItems.slice(0, 3), { name: 'Panel nauczyciela', href: '/panel-nauczyciela', icon: Presentation }, ...menuItems.slice(3)]
+    : menuItems;
 
   return (
     <>
@@ -50,7 +56,9 @@ export default function LeftHeader() {
 
      
       <div className="md:hidden sticky top-0 z-40 h-14 px-4 flex items-center justify-between bg-[#EDE6DA] border-b border-stone-300">
-        <Image src="/MainLogo.png" alt="Logo Kursiwo" width={40} height={40} className="object-contain" />
+        <Link href="/" aria-label="Kursiwo – strona główna">
+          <Image src="/MainLogo.png" alt="Logo Kursiwo" width={40} height={40} className="object-contain" />
+        </Link>
         <button
           onClick={() => setOpen(true)}
           aria-label="Otwórz menu"
@@ -74,7 +82,7 @@ export default function LeftHeader() {
       <aside
         className={`fixed inset-y-0 left-0 z-50 w-64 overflow-y-auto transform transition-transform duration-300 ease-out
           ${open ? 'translate-x-0' : '-translate-x-full'}
-          md:translate-x-0 md:static md:z-auto md:min-h-screen md:overflow-hidden md:shrink-0
+          md:translate-x-0 md:sticky md:top-0 md:z-auto md:h-screen md:overflow-y-auto md:shrink-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden
           bg-[#EDE6DA] border-r border-stone-300 flex flex-col justify-between select-none`}
       >
         
@@ -88,7 +96,12 @@ export default function LeftHeader() {
 
         <div>
           
-          <div className="flex flex-col items-center mb-6 pt-6 px-6">
+          <Link
+            href="/"
+            aria-label="Kursiwo – strona główna"
+            onClick={() => setOpen(false)}
+            className="flex flex-col items-center mb-6 pt-6 px-6"
+          >
             <Image
               src="/MainLogo.png"
               alt="Logo Kursiwo"
@@ -105,28 +118,32 @@ export default function LeftHeader() {
               priority
               className="w-40 h-auto object-contain mt-2"
             />
-          </div>
+          </Link>
 
          
-          <nav className="space-y-1">
-            {menuItems.map((item) => {
+          <nav aria-label="Menu główne" className="space-y-1">
+            {items.map((item) => {
               const Icon = item.icon;
+              const active =
+                item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
               return (
-                <button
+                <Link
                   key={item.name}
+                  href={item.href}
                   onClick={() => setOpen(false)}
+                  aria-current={active ? 'page' : undefined}
                   className={`w-full flex items-center space-x-3 px-6 py-3.5 text-sm font-medium transition-colors relative ${
-                    item.active
+                    active
                       ? 'text-red-600 font-semibold'
                       : 'text-stone-700 hover:text-red-600'
                   }`}
                 >
-                  {item.active && (
+                  {active && (
                     <div className="absolute left-0 top-0 h-full w-1.5 bg-red-600 rounded-r-md"></div>
                   )}
-                  <Icon className={`w-5 h-5 ${item.active ? 'text-red-600' : 'text-stone-600'}`} />
+                  <Icon className={`w-5 h-5 ${active ? 'text-red-600' : 'text-stone-600'}`} aria-hidden="true" />
                   <span>{item.name}</span>
-                </button>
+                </Link>
               );
             })}
           </nav>

@@ -1,11 +1,14 @@
 import React from 'react';
-import { Search, User } from 'lucide-react';
+import Link from 'next/link';
+import { LogIn, Search, UserPlus } from 'lucide-react';
+import type { CurrentProfile } from '@/utils/auth';
+import UserMenu from './UserMenu';
 
-export default function SearchSection() {
+export default function SearchSection({ profile }: { profile: CurrentProfile | null }) {
   return (
-    <header className="w-full flex flex-col gap-3 md:flex-row md:items-center md:justify-between py-4 px-4 md:px-8 bg-[#f6f4ee]">
+    <header className="w-full flex flex-col gap-3 md:flex-row md:items-center md:justify-between py-3 md:py-4 px-4 md:px-8 bg-[#f6f4ee]">
       
-      <div className="relative inline-flex flex-col items-start pb-3 self-start">
+      <div className="relative hidden md:inline-flex flex-col items-start pb-3 self-start">
         <span className="relative z-10 text-xs sm:text-sm font-bold tracking-wider text-stone-800 uppercase">
           Darmowe kursy. Większe możliwości.
         </span>
@@ -35,22 +38,47 @@ export default function SearchSection() {
       </div>
 
       
-      <div className="flex items-center gap-3 w-full md:w-auto">
-        <div className="relative flex-1 md:flex-none md:w-80">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 w-4 h-4" />
+      <div className="flex items-center gap-2 sm:gap-3 w-full md:w-auto">
+        <form
+          action="/kursy"
+          method="get"
+          role="search"
+          className="relative flex-1 min-w-0 md:flex-none md:w-80"
+        >
+          <label htmlFor="header-search" className="sr-only">
+            Szukaj kursu
+          </label>
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 w-4 h-4" aria-hidden="true" />
           <input
-            type="text"
+            id="header-search"
+            name="q"
+            type="search"
             placeholder="Szukaj kursu..."
             className="w-full pl-9 pr-4 py-2 bg-stone-100 border border-stone-300 rounded-full text-sm text-stone-800 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-red-500/50 transition-all"
           />
-        </div>
+        </form>
 
-        <button
-          aria-label="Profil"
-          className="p-2 rounded-full border border-stone-300 text-stone-700 hover:bg-stone-200 transition-colors shrink-0"
-        >
-          <User className="w-5 h-5" />
-        </button>
+        {profile ? (
+          <UserMenu name={profile.name} role={profile.role} />
+        ) : (
+          <div className="flex items-center gap-2 shrink-0">
+            <Link
+              href="/logowanie"
+              aria-label="Zaloguj się"
+              className="inline-flex items-center gap-1.5 rounded-full border border-stone-300 bg-[#f9f8f3] p-2 sm:px-3.5 sm:py-2 text-sm font-bold text-stone-800 hover:border-red-600 hover:text-red-600 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500/50"
+            >
+              <LogIn className="w-4 h-4" aria-hidden="true" />
+              <span className="hidden sm:inline">Zaloguj się</span>
+            </Link>
+            <Link
+              href="/rejestracja"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-red-600 px-3.5 py-2 text-sm font-bold text-white shadow-sm hover:bg-red-700 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500/60 focus-visible:ring-offset-2"
+            >
+              <UserPlus className="w-4 h-4 hidden sm:block" aria-hidden="true" />
+              <span>Załóż konto</span>
+            </Link>
+          </div>
+        )}
       </div>
     </header>
   );

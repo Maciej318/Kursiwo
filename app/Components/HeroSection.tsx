@@ -3,6 +3,7 @@
 import React, { useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { ArrowRight } from 'lucide-react';
+import ButtonLink from './ButtonLink';
 
 export default function HeroSection() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -141,10 +142,10 @@ export default function HeroSection() {
           Rozwijaj swoje pasje, zdobywaj nowe umiejętności i buduj lepszą przyszłość – całkowicie za darmo.
         </p>
 
-        <button className="inline-flex items-center space-x-3 bg-red-600 hover:bg-red-700 text-white text-base font-semibold px-7 sm:px-8 py-3.5 sm:py-4 rounded-full transition-all shadow-md hover:shadow-lg active:scale-95">
+        <ButtonLink href="/kursy">
           <span>Przeglądaj kursy</span>
-          <ArrowRight className="w-5 h-5" />
-        </button>
+          <ArrowRight className="w-5 h-5" aria-hidden="true" />
+        </ButtonLink>
       </div>
 
       
